@@ -1,0 +1,14 @@
+# DuckDB database
+dbs/*.duckdb
+dbs/*.duckdb.wal
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Marimo
+__marimo__/
+
+# OS
+.DS_Store

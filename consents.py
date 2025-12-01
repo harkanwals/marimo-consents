@@ -59,7 +59,7 @@ def _(duckdb):
             CAST(retirement_village_units AS INTEGER) AS retirement_village_units,
             CAST(townhouses_flats_units_other AS INTEGER) AS townhouses_flats_units_other
         FROM read_csv_auto(
-            'https://raw.githubusercontent.com/kamal/marimo-consents/main/data/consents/New%20dwellings%20consented%20by%202025%20statistical%20area%202%20(Monthly).csv',
+            'https://raw.githubusercontent.com/harkanwals/marimo-consents/main/data/consents/New%20dwellings%20consented%20by%202025%20statistical%20area%202%20(Monthly).csv',
             header=true,
             normalize_names=true
         )

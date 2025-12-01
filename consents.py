@@ -30,7 +30,8 @@ def _():
     import marimo as mo
     import duckdb
     import altair as alt
-    return alt, duckdb, mo
+    import polars as pl
+    return alt, duckdb, mo, pl
 
 
 @app.cell(hide_code=True)
@@ -43,27 +44,23 @@ def _(mo):
 
 
 @app.cell
-def _(duckdb):
+def _(duckdb, pl):
+    _raw = pl.read_csv(
+        "https://raw.githubusercontent.com/harkanwals/marimo-consents/main/data/consents/New%20dwellings%20consented%20by%202025%20statistical%20area%202%20(Monthly).csv"
+    )
+    _clean = _raw.select(
+        pl.col("_month").str.to_date().alias("month"),
+        pl.col("sa2_code"),
+        pl.col("sa2_name"),
+        pl.col("territorial_authority"),
+        pl.col("total_dwelling_units").cast(pl.Int64),
+        pl.col("houses").cast(pl.Int64),
+        pl.col("apartments").cast(pl.Int64),
+        pl.col("retirement_village_units").cast(pl.Int64),
+        pl.col("townhouses_flats_units_other").cast(pl.Int64),
+    )
     consents = duckdb.connect()
-    consents.execute("INSTALL httpfs; LOAD httpfs;")
-    consents.execute("""
-        CREATE TABLE consents AS
-        SELECT
-            CAST("_month" AS DATE) AS month,
-            sa2_code,
-            sa2_name,
-            territorial_authority,
-            CAST(total_dwelling_units AS INTEGER) AS total_dwelling_units,
-            CAST(houses AS INTEGER) AS houses,
-            CAST(apartments AS INTEGER) AS apartments,
-            CAST(retirement_village_units AS INTEGER) AS retirement_village_units,
-            CAST(townhouses_flats_units_other AS INTEGER) AS townhouses_flats_units_other
-        FROM read_csv_auto(
-            'https://raw.githubusercontent.com/harkanwals/marimo-consents/main/data/consents/New%20dwellings%20consented%20by%202025%20statistical%20area%202%20(Monthly).csv',
-            header=true,
-            normalize_names=true
-        )
-    """)
+    consents.register("consents", _clean)
     return (consents,)
 
 
